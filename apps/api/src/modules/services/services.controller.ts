@@ -29,6 +29,14 @@ export class ServicesController {
     return this.servicesService.findAllPublished();
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("SUPER_ADMIN", "ADMIN", "EDITOR")
+  @Get("manage")
+  findAllForAdmin() {
+    return this.servicesService.findAllForAdmin();
+  }
+
   @Public()
   @Get(":slug")
   async findOne(@Param("slug") slug: string) {

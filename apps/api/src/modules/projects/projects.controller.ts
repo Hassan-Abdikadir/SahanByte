@@ -27,6 +27,14 @@ export class ProjectsController {
     return this.projectsService.findAllPublished();
   }
 
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("SUPER_ADMIN", "ADMIN", "EDITOR")
+  @Get("manage")
+  findAllForAdmin() {
+    return this.projectsService.findAllForAdmin();
+  }
+
   @Public()
   @Get(":slug")
   async findOne(@Param("slug") slug: string) {

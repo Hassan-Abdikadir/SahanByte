@@ -17,6 +17,15 @@ export class ProjectsService {
     return result.rows;
   }
 
+  async findAllForAdmin() {
+    const result = await this.db.query(
+      `SELECT id, slug, title, "clientName", description, content, thumbnail, technologies, "projectUrl", status, featured, "createdAt", "updatedAt"
+       FROM public."Project"
+       ORDER BY "createdAt" DESC`,
+    );
+    return result.rows;
+  }
+
   async findBySlug(slug: string): Promise<ProjectItem | undefined> {
     const result = await this.db.query<ProjectItem>(
       `SELECT id, slug, title, "clientName", description, content, thumbnail, technologies, "projectUrl", featured

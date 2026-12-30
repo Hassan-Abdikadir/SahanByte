@@ -18,6 +18,15 @@ export class ServicesService {
     return result.rows;
   }
 
+  async findAllForAdmin() {
+    const result = await this.db.query(
+      `SELECT id, slug, title, description, content, icon, "imageUrl", status, "sortOrder", "createdAt", "updatedAt"
+       FROM public."Service"
+       ORDER BY "sortOrder" ASC, "createdAt" DESC`,
+    );
+    return result.rows;
+  }
+
   async findBySlug(slug: string): Promise<ServiceItem | undefined> {
     const result = await this.db.query<ServiceItem>(
       `SELECT id, slug, title, description, content, icon, "imageUrl", "sortOrder"
