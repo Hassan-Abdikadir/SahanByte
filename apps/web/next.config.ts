@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@sahanbyte/shared", "@sahanbyte/validation"],
   images: {
     unoptimized: true,
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "**.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
+    ],
   },
 };
 
