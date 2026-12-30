@@ -1,0 +1,14 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    container_name: sahanbyte-api
+    ports:
+      - "4000:4000"
+    env_file:
+      - .env
+    volumes:
+      - ./apps/api:/app/apps/api
+      - /app/apps/api/node_modules
+    restart: unless-stopped

@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-obsidian: #171d19;
+  --color-obsidian-deep: #0e1310;
+  --color-obsidian-card: #1d2520;
+  --color-lime-volt: #d5f16a;
+  --color-lime-hover: #c5e355;
+  --color-terracotta: #e27b59;
+
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+  --color-border: var(--border-color);
+
+  --font-sans: var(--font-inter), "Inter", sans-serif;
+  --font-heading: var(--font-space), "Space Grotesk", sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", monospace;
+}
+
+:root {
+  --bg: #f6f7f4;
+  --fg: #171d19;
+  --surface: #ffffff;
+  --surface-elevated: #edf0ea;
+  --muted: #e6eae2;
+  --muted-fg: #4b554e;
+  --border-color: rgba(23, 29, 25, 0.12);
+  --brand-primary: #171d19;
+  --brand-accent: #d5f16a;
+  --brand-secondary: #e27b59;
+}
+
+.dark {
+  --bg: #171d19;
+  --fg: #f3f5f1;
+  --surface: #1d2520;
+  --surface-elevated: #232d27;
+  --muted: #26312a;
+  --muted-fg: #9aa69d;
+  --border-color: rgba(213, 241, 106, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-inter), sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-space), sans-serif;
+  letter-spacing: -0.025em;
+}
+
+::selection {
+  background: var(--brand-accent);
+  color: var(--brand-primary);
+}
+
+/* Architectural subtle dot grid */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(213, 241, 106, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(213, 241, 106, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+:root .bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(23, 29, 25, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 29, 25, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.dark .bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(213, 241, 106, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(213, 241, 106, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Subtle horizontal marquee for tech stack strip */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
