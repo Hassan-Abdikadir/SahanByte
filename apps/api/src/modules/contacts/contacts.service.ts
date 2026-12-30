@@ -24,7 +24,7 @@ export class ContactsService {
       stored = true;
     }
 
-    await Promise.all([
+    await Promise.allSettled([
       this.email.sendNotification(
         `New Contact Message: ${dto.subject}`,
         adminNotificationTemplate("New Contact Message", [

@@ -31,7 +31,7 @@ export class InquiriesService {
       stored = true;
     }
 
-    await Promise.all([
+    await Promise.allSettled([
       this.email.sendNotification(
         `New Inquiry: ${dto.subject}`,
         adminNotificationTemplate("New Customer Inquiry", [
