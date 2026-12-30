@@ -1,10 +1,12 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { ThrottlerModule } from "@nestjs/throttler";
+import { DatabaseModule } from "./database/database.module";
 import { HealthModule } from "./health/health.module";
 import { EmailModule } from "./integrations/email/email.module";
 import { StorageModule } from "./integrations/storage/storage.module";
 import { SupabaseModule } from "./integrations/supabase/supabase.module";
+import { AdminModule } from "./modules/admin/admin.module";
 import { AuthModule } from "./modules/auth/auth.module";
 import { ContactsModule } from "./modules/contacts/contacts.module";
 import { InquiriesModule } from "./modules/inquiries/inquiries.module";
@@ -23,11 +25,13 @@ import { ServicesModule } from "./modules/services/services.module";
         limit: 60,
       },
     ]),
+    DatabaseModule,
     SupabaseModule,
     EmailModule,
     StorageModule,
     HealthModule,
     AuthModule,
+    AdminModule,
     ServicesModule,
     ProjectsModule,
     InquiriesModule,

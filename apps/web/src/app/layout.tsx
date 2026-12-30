@@ -52,11 +52,26 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Sahanbyte Technologies",
+    url: "https://sahanbyte.com",
+    slogan: "Beyond Code. Beyond Limits.",
+    description:
+      "Software engineering company building custom software, web and mobile applications, AI-powered solutions, and scalable digital products.",
+    areaServed: ["Somaliland", "Worldwide"],
+  };
+
   return (
     <html lang="en" suppressHydrationWarning className="dark">
       <body
         className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} antialiased`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <Providers>{children}</Providers>
       </body>
     </html>

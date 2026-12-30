@@ -1,37 +1,55 @@
 import { Injectable } from "@nestjs/common";
+import { DatabaseService } from "../../database/database.service";
 import { EmailService } from "../../integrations/email/email.service";
-import { SupabaseService } from "../../integrations/supabase/supabase.service";
+import { adminNotificationTemplate } from "../../integrations/email/templates/admin-notification";
+import { quoteConfirmationTemplate } from "../../integrations/email/templates/quote-confirmation";
 import type { CreateQuoteDto } from "./dto/create-quote.dto";
 
 @Injectable()
 export class QuotesService {
   constructor(
-    private readonly supabase: SupabaseService,
+    private readonly db: DatabaseService,
     private readonly email: EmailService,
   ) {}
 
   async create(dto: CreateQuoteDto) {
-    const client = this.supabase.getClient();
     let stored = false;
 
-    if (client) {
-      const { error } = await client.from("Quote").insert({
-        id: crypto.randomUUID(),
-        fullName: dto.fullName,
-        email: dto.email,
-        companyName: dto.companyName || null,
-        serviceType: dto.serviceType,
-        budget: dto.budget || null,
-        description: dto.description,
-        status: "PENDING",
-      });
-      stored = !error;
+    if (this.db.isConfigured()) {
+      await this.db.query(
+        `INSERT INTO public."Quote" (id, "fullName", email, "companyName", "serviceType", budget, description, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'PENDING')`,
+        [
+          crypto.randomUUID(),
+          dto.fullName,
+          dto.email,
+          dto.companyName || null,
+          dto.serviceType,
+          dto.budget || null,
+          dto.description,
+        ],
+      );
+      stored = true;
     }
 
-    await this.email.sendNotification(
-      `New Quote Request: ${dto.serviceType}`,
-      `<p><strong>From:</strong> ${dto.fullName} (${dto.email})</p><p><strong>Company:</strong> ${dto.companyName || "N/A"}</p><p><strong>Budget:</strong> ${dto.budget || "Not specified"}</p><p>${dto.description}</p>`,
-    );
+    await Promise.all([
+      this.email.sendNotification(
+        `New Quote Request: ${dto.serviceType}`,
+        adminNotificationTemplate("New Quote Request", [
+          { label: "Name", value: dto.fullName },
+          { label: "Email", value: dto.email },
+          { label: "Company", value: dto.companyName || "N/A" },
+          { label: "Service", value: dto.serviceType },
+          { label: "Budget", value: dto.budget || "Not specified" },
+          { label: "Description", value: dto.description },
+        ]),
+      ),
+      this.email.sendEmail(
+        dto.email,
+        `Quote Request Received — ${dto.serviceType}`,
+        quoteConfirmationTemplate(dto.fullName, dto.serviceType),
+      ),
+    ]);
 
     return {
       received: true,

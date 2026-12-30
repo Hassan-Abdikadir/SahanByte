@@ -16,8 +16,8 @@ export class ServicesController {
 
   @Public()
   @Get(":slug")
-  findOne(@Param("slug") slug: string) {
-    const service = this.servicesService.findBySlug(slug);
+  async findOne(@Param("slug") slug: string) {
+    const service = await this.servicesService.findBySlug(slug);
     if (!service) {
       throw new NotFoundException(`Service "${slug}" not found`);
     }

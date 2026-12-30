@@ -10,12 +10,8 @@ export class EmailService {
     this.resend = apiKey ? new Resend(apiKey) : null;
   }
 
-  async sendNotification(subject: string, html: string): Promise<boolean> {
-    const to = process.env.CONTACT_EMAIL;
-    if (!this.resend || !to) {
-      return false;
-    }
-
+  async sendEmail(to: string, subject: string, html: string): Promise<boolean> {
+    if (!this.resend || !to) return false;
     try {
       await this.resend.emails.send({
         from: "Sahanbyte Platform <noreply@sahanbyte.com>",
@@ -28,5 +24,11 @@ export class EmailService {
       console.error("[EmailService] Failed to send email:", error);
       return false;
     }
+  }
+
+  async sendNotification(subject: string, html: string): Promise<boolean> {
+    const to = process.env.CONTACT_EMAIL;
+    if (!to) return false;
+    return this.sendEmail(to, subject, html);
   }
 }

@@ -16,8 +16,8 @@ export class ProjectsController {
 
   @Public()
   @Get(":slug")
-  findOne(@Param("slug") slug: string) {
-    const project = this.projectsService.findBySlug(slug);
+  async findOne(@Param("slug") slug: string) {
+    const project = await this.projectsService.findBySlug(slug);
     if (!project) {
       throw new NotFoundException(`Project "${slug}" not found`);
     }

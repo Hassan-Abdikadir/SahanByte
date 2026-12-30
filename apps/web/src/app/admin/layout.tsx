@@ -1,14 +1,10 @@
 import {
-  Briefcase,
-  FileText,
   FolderKanban,
   LayoutDashboard,
   Layers,
   MessageSquare,
-  Package,
   Receipt,
   Settings,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -16,15 +12,11 @@ import { BrandLogo } from "@/components/layout/brand-logo";
 
 const navItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin#services", label: "Services", icon: Layers },
-  { href: "/admin#portfolio", label: "Projects", icon: FolderKanban },
-  { href: "/admin#products", label: "Products", icon: Package },
-  { href: "/admin#inquiries", label: "Inquiries", icon: MessageSquare },
-  { href: "/admin#quotes", label: "Quotations", icon: Receipt },
-  { href: "/admin#blog", label: "Blog & Insights", icon: FileText },
-  { href: "/admin#team", label: "Team", icon: Users },
-  { href: "/admin#careers", label: "Careers", icon: Briefcase },
-  { href: "/admin#settings", label: "Settings", icon: Settings },
+  { href: "/admin/services", label: "Services", icon: Layers },
+  { href: "/admin/projects", label: "Projects", icon: FolderKanban },
+  { href: "/admin/inquiries", label: "Inquiries", icon: MessageSquare },
+  { href: "/admin/quotes", label: "Quotations", icon: Receipt },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -38,7 +30,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <nav className="mt-3 flex-1 space-y-1">
           {navItems.map((item) => (
             <Link
-              key={item.label}
+              key={item.href}
               href={item.href}
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[#b5c0b8] transition hover:bg-white/[0.06] hover:text-white"
             >
@@ -48,7 +40,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-xs text-[#9aa69d]">
-          Protected via Supabase Auth + NestJS RBAC.
+          Protected via Supabase Auth + NestJS JWKS RBAC.
         </div>
       </aside>
       <div className="flex-1 overflow-x-hidden">{children}</div>

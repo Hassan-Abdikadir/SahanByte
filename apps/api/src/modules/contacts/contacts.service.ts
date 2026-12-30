@@ -1,34 +1,45 @@
 import { Injectable } from "@nestjs/common";
+import { DatabaseService } from "../../database/database.service";
 import { EmailService } from "../../integrations/email/email.service";
-import { SupabaseService } from "../../integrations/supabase/supabase.service";
+import { adminNotificationTemplate } from "../../integrations/email/templates/admin-notification";
+import { contactConfirmationTemplate } from "../../integrations/email/templates/contact-confirmation";
 import type { CreateContactDto } from "./dto/create-contact.dto";
 
 @Injectable()
 export class ContactsService {
   constructor(
-    private readonly supabase: SupabaseService,
+    private readonly db: DatabaseService,
     private readonly email: EmailService,
   ) {}
 
   async create(dto: CreateContactDto) {
-    const client = this.supabase.getClient();
     let stored = false;
 
-    if (client) {
-      const { error } = await client.from("Contact").insert({
-        id: crypto.randomUUID(),
-        name: dto.name,
-        email: dto.email,
-        subject: dto.subject,
-        message: dto.message,
-      });
-      stored = !error;
+    if (this.db.isConfigured()) {
+      await this.db.query(
+        `INSERT INTO public."Contact" (id, name, email, subject, message)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [crypto.randomUUID(), dto.name, dto.email, dto.subject, dto.message],
+      );
+      stored = true;
     }
 
-    await this.email.sendNotification(
-      `New Contact Message: ${dto.subject}`,
-      `<p><strong>From:</strong> ${dto.name} (${dto.email})</p><p>${dto.message}</p>`,
-    );
+    await Promise.all([
+      this.email.sendNotification(
+        `New Contact Message: ${dto.subject}`,
+        adminNotificationTemplate("New Contact Message", [
+          { label: "Name", value: dto.name },
+          { label: "Email", value: dto.email },
+          { label: "Subject", value: dto.subject },
+          { label: "Message", value: dto.message },
+        ]),
+      ),
+      this.email.sendEmail(
+        dto.email,
+        `We received your message — ${dto.subject}`,
+        contactConfirmationTemplate(dto.name, dto.subject),
+      ),
+    ]);
 
     return {
       received: true,

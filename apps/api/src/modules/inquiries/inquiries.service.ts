@@ -1,36 +1,53 @@
 import { Injectable } from "@nestjs/common";
+import { DatabaseService } from "../../database/database.service";
 import { EmailService } from "../../integrations/email/email.service";
-import { SupabaseService } from "../../integrations/supabase/supabase.service";
+import { adminNotificationTemplate } from "../../integrations/email/templates/admin-notification";
+import { contactConfirmationTemplate } from "../../integrations/email/templates/contact-confirmation";
 import type { CreateInquiryDto } from "./dto/create-inquiry.dto";
 
 @Injectable()
 export class InquiriesService {
   constructor(
-    private readonly supabase: SupabaseService,
+    private readonly db: DatabaseService,
     private readonly email: EmailService,
   ) {}
 
   async create(dto: CreateInquiryDto) {
-    const client = this.supabase.getClient();
     let stored = false;
 
-    if (client) {
-      const { error } = await client.from("Inquiry").insert({
-        id: crypto.randomUUID(),
-        fullName: dto.fullName,
-        email: dto.email,
-        phone: dto.phone || null,
-        subject: dto.subject,
-        message: dto.message,
-        status: "NEW",
-      });
-      stored = !error;
+    if (this.db.isConfigured()) {
+      await this.db.query(
+        `INSERT INTO public."Inquiry" (id, "fullName", email, phone, subject, message, status)
+         VALUES ($1, $2, $3, $4, $5, $6, 'NEW')`,
+        [
+          crypto.randomUUID(),
+          dto.fullName,
+          dto.email,
+          dto.phone || null,
+          dto.subject,
+          dto.message,
+        ],
+      );
+      stored = true;
     }
 
-    await this.email.sendNotification(
-      `New Inquiry: ${dto.subject}`,
-      `<p><strong>From:</strong> ${dto.fullName} (${dto.email})</p><p>${dto.message}</p>`,
-    );
+    await Promise.all([
+      this.email.sendNotification(
+        `New Inquiry: ${dto.subject}`,
+        adminNotificationTemplate("New Customer Inquiry", [
+          { label: "Name", value: dto.fullName },
+          { label: "Email", value: dto.email },
+          { label: "Phone", value: dto.phone || "N/A" },
+          { label: "Subject", value: dto.subject },
+          { label: "Message", value: dto.message },
+        ]),
+      ),
+      this.email.sendEmail(
+        dto.email,
+        `Inquiry Received — ${dto.subject}`,
+        contactConfirmationTemplate(dto.fullName, dto.subject),
+      ),
+    ]);
 
     return {
       received: true,
