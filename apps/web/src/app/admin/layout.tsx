@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
 
 const navItems = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -39,8 +40,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-xs text-[#9aa69d]">
-          Protected via Supabase Auth + NestJS JWKS RBAC.
+        <div className="space-y-3">
+          <AdminLogoutButton />
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-xs text-[#9aa69d]">
+            Protected via Supabase Auth + NestJS JWKS RBAC.
+          </div>
         </div>
       </aside>
       <div className="flex-1 overflow-x-hidden">{children}</div>
