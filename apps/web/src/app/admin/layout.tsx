@@ -9,6 +9,7 @@ import {
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/layout/brand-logo";
+import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminLogoutButton } from "@/components/admin/admin-logout-button";
 
 const navItems = [
@@ -47,7 +48,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
         </div>
       </aside>
-      <div className="flex-1 overflow-x-hidden">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
+        <AdminHeader />
+        <div className="flex-1">{children}</div>
+      </div>
     </div>
   );
 }

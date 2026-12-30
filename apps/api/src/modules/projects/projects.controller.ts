@@ -1,6 +1,19 @@
-import { Controller, Get, NotFoundException, Param } from "@nestjs/common";
-import { ApiTags } from "@nestjs/swagger";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  Post,
+  UseGuards,
+} from "@nestjs/common";
+import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
 import { Public } from "../../common/decorators/public.decorator";
+import { Roles } from "../../common/decorators/roles.decorator";
+import { JwtAuthGuard } from "../../common/guards/jwt-auth.guard";
+import { RolesGuard } from "../../common/guards/roles.guard";
+import { CreateProjectDto } from "./dto/create-project.dto";
 import { ProjectsService } from "./projects.service";
 
 @ApiTags("Projects")
@@ -22,5 +35,21 @@ export class ProjectsController {
       throw new NotFoundException(`Project "${slug}" not found`);
     }
     return project;
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("SUPER_ADMIN", "ADMIN", "EDITOR")
+  @Post()
+  create(@Body() dto: CreateProjectDto) {
+    return this.projectsService.create(dto);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles("SUPER_ADMIN", "ADMIN")
+  @Delete(":id")
+  remove(@Param("id") id: string) {
+    return this.projectsService.remove(id);
   }
 }
